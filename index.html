@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ClinicConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signOut,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,RecaptchaVerifier,signInWithPhoneNumber,updateProfile,setPersistence,browserLocalPersistence,browserSessionPersistence}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import{getFirestore,doc,setDoc,getDoc,collection,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,orderBy,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyA6fJgQD-5RRvtCloTr8T4OZWSCqZtSIiM",authDomain:"medicare-clinic-c8f2c.firebaseapp.com",projectId:"medicare-clinic-c8f2c",storageBucket:"medicare-clinic-c8f2c.firebasestorage.app",messagingSenderId:"432325839827",appId:"1:432325839827:web:07a5c03733844331e37d26"};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+window._fb={auth,db,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,RecaptchaVerifier,signInWithPhoneNumber,signOut,updateProfile,onAuthStateChanged,doc,setDoc,getDoc,collection,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,orderBy,serverTimestamp,setPersistence,browserLocalPersistence,browserSessionPersistence};
+window.dispatchEvent(new Event("fbReady"));
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:#f3f0ff;color:#1e1432;min-height:100vh}
+button{cursor:pointer;font-family:inherit}
+input,textarea,select{font-family:inherit}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:#c4b5fd;border-radius:10px}
+:root{
+--p:#7c3aed;--pm:#6d28d9;--pl:#f3f0ff;--pa:#ddd6fe;--p2:#a78bfa;
+--acc:#f59e0b;--acl:#fffbeb;
+--text:#1e1432;--muted:#6b7280;--light:#9ca3af;
+--bg:#f3f0ff;--white:#fff;
+--border:#e5e7eb;--border2:#d1d5db;
+--red:#ef4444;--redl:#fef2f2;
+--green:#10b981;--greenl:#ecfdf5;
+--blue:#3b82f6;--bluel:#eff6ff;
+--sh:0 2px 8px rgba(124,58,237,.1);
+--shm:0 8px 32px rgba(124,58,237,.18);
+--shl:0 20px 60px rgba(124,58,237,.22);
+--r:16px;--rs:12px;--rx:20px
+}
+/* LOADING */
+.ls{position:fixed;inset:0;background:linear-gradient(135deg,#7c3aed 0%,#a78bfa 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:18px}
+.ll{width:68px;height:68px;background:rgba(255,255,255,.2);border-radius:22px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px);animation:pp 2s ease-in-out infinite}
+@keyframes pp{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.lt{font-size:14px;color:rgba(255,255,255,.85);font-weight:700;letter-spacing:.5px}
+/* AUTH */
+.aw{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#fff}
+@media(max-width:800px){.aw{grid-template-columns:1fr}.apl{display:none!important}}
+.apl{background:linear-gradient(155deg,#7c3aed 0%,#6d28d9 40%,#4c1d95 100%);display:flex;flex-direction:column;justify-content:center;padding:60px 48px;position:relative;overflow:hidden}
+.apl::before{content:'';position:absolute;top:-100px;right:-100px;width:350px;height:350px;border-radius:50%;background:rgba(255,255,255,.06)}
+.apl::after{content:'';position:absolute;bottom:-80px;left:-80px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.04)}
+.apl-logo{display:flex;align-items:center;gap:12px;margin-bottom:48px}
+.apl-logo-ic{width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:16px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.apl-logo-tx{font-family:'Playfair Display',serif;font-size:22px;color:#fff;font-weight:700}
+.apl-title{font-size:36px;font-weight:900;color:#fff;line-height:1.2;margin-bottom:14px}
+.apl-sub{font-size:15px;color:rgba(255,255,255,.72);line-height:1.75;margin-bottom:40px}
+.apl-ft{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.apl-ftic{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.apl-fttx{font-size:14px;color:rgba(255,255,255,.85);font-weight:600}
+.afs{display:flex;align-items:center;justify-content:center;padding:40px 32px;overflow-y:auto}
+.ab{width:100%;max-width:400px}
+.at{display:flex;background:var(--bg);border-radius:var(--rs);padding:4px;margin-bottom:24px;gap:4px}
+.atb{flex:1;padding:9px;border:none;background:transparent;border-radius:9px;font-size:14px;font-weight:700;color:var(--muted);transition:all .2s;cursor:pointer}
+.atb.act{background:#fff;color:var(--p);box-shadow:var(--sh)}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.7px}
+.inp{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:var(--rs);font-size:14px;outline:none;transition:all .2s;background:#fff;color:var(--text);font-weight:600}
+.inp:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(124,58,237,.1)}
+.inp::placeholder{color:var(--light);font-weight:400}
+textarea.inp{min-height:80px;resize:vertical}
+.btn{width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-p{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 4px 15px rgba(124,58,237,.35)}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(124,58,237,.45)}
+.btn-p:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-ol{background:#fff;border:2px solid var(--border2);color:var(--text);font-size:14px;font-weight:700}
+.btn-ol:hover{border-color:var(--p);color:var(--p)}
+.btn-sm{padding:7px 16px;font-size:13px;font-weight:800;border-radius:10px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+.bsg{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff}
+.bsg:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(124,58,237,.3)}
+.bso{background:transparent;border:2px solid var(--border2);color:var(--muted)}
+.bso:hover{border-color:var(--p);color:var(--p)}
+.bred{background:var(--red);color:#fff}
+.bred:hover{background:#dc2626}
+.bdiv{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--light);font-size:13px;font-weight:600}
+.bdiv::before,.bdiv::after{content:'';flex:1;height:1.5px;background:var(--border)}
+.err{background:var(--redl);color:var(--red);padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:12px;border:1.5px solid rgba(239,68,68,.2);font-weight:600}
+.ok{background:var(--greenl);color:var(--green);padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:12px;font-weight:600}
+.lr{display:flex;gap:8px;margin-bottom:22px}
+.lb{flex:1;padding:8px;border-radius:9px;border:2px solid var(--border);background:transparent;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s}
+.lb.act{border-color:var(--p);background:var(--pl);color:var(--p)}
+/* BOTTOM NAV (patient mobile) */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1.5px solid var(--border);z-index:200;padding:8px 0 12px;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+@media(max-width:800px){.bnav{display:flex}.mn{margin-left:0!important;padding-bottom:80px}.sb{display:none!important}}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;border:none;background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:10px;font-weight:700;transition:all .15s;position:relative}
+.bn-item.act{color:var(--p)}
+.bn-dot{position:absolute;top:2px;right:calc(50% - 18px);width:7px;height:7px;background:var(--acc);border-radius:50%;border:2px solid #fff}
+/* APP LAYOUT */
+.app{display:flex;min-height:100vh}
+.sb{width:250px;background:#fff;border-right:1.5px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;box-shadow:4px 0 20px rgba(124,58,237,.06)}
+.sb-lo{padding:20px 18px 16px;display:flex;align-items:center;gap:11px;border-bottom:1.5px solid var(--border);flex-shrink:0}
+.sb-lo-ic{width:38px;height:38px;background:linear-gradient(135deg,var(--p),var(--p2));border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-lo-tx{font-family:'Playfair Display',serif;font-size:16px;color:var(--p);font-weight:700}
+.sb-us{padding:14px 18px;display:flex;align-items:center;gap:11px;border-bottom:1.5px solid var(--border);flex-shrink:0;background:var(--pl)}
+.sb-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0;overflow:hidden}
+.sb-av img{width:100%;height:100%;object-fit:cover}
+.sb-nm{font-size:13px;font-weight:800;line-height:1.3}
+.sb-rl{font-size:11px;color:var(--muted);font-weight:600}
+.sb-nv{flex:1;padding:12px 10px;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);transition:all .15s;margin-bottom:3px;user-select:none}
+.ni:hover{background:var(--bg);color:var(--text)}
+.ni.act{background:linear-gradient(135deg,var(--pl),#ede9fe);color:var(--p);box-shadow:var(--sh)}
+.nbg{margin-left:auto;background:var(--acc);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;min-width:20px;text-align:center}
+.sb-bt{padding:12px 10px;border-top:1.5px solid var(--border);flex-shrink:0}
+.lsw{display:flex;border:2px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.lo{flex:1;padding:7px;font-size:12px;font-weight:800;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
+.lo.act{background:var(--pl);color:var(--p)}
+.lb2{width:100%;padding:10px;border:2px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-size:13px;font-weight:700;transition:all .2s;cursor:pointer}
+.lb2:hover{background:var(--redl);color:var(--red);border-color:var(--red)}
+.mn{margin-left:250px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.tb{background:#fff;border-bottom:1.5px solid var(--border);padding:15px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(124,58,237,.06)}
+.tb-ti{font-size:19px;font-weight:900}
+.tb-r{display:flex;align-items:center;gap:10px}
+.ib{width:38px;height:38px;border:2px solid var(--border);border-radius:11px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .2s}
+.ib:hover{background:var(--pl);border-color:var(--pa)}
+.ib .dot{position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--acc);border-radius:50%;border:2px solid #fff}
+.ct{padding:22px;flex:1}
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);border:1.5px solid var(--border);padding:22px;box-shadow:var(--sh)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:800px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+/* STAT CARDS */
+.sc{background:#fff;border-radius:var(--r);border:1.5px solid var(--border);padding:20px;box-shadow:var(--sh);transition:all .2s;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.07}
+.sc:hover{transform:translateY(-3px);box-shadow:var(--shm)}
+.sc-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:22px}
+.sc-v{font-size:30px;font-weight:900;margin-bottom:3px;letter-spacing:-1px}
+.sc-l{font-size:12px;color:var(--muted);font-weight:700}
+/* CLINIC CARDS */
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+@media(max-width:800px){.cg{grid-template-columns:1fr}}
+.cc{background:#fff;border-radius:var(--r);border:1.5px solid var(--border);padding:26px 22px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.cc::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;border-radius:var(--r) var(--r) 0 0}
+.cc.valve::before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.cc.cabg::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.cc.lung::before{background:linear-gradient(90deg,#06b6d4,#67e8f9)}
+.cc:hover{transform:translateY(-4px);box-shadow:var(--shl)}
+.ce{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px}
+.cc.valve .ce{background:#f3f0ff}
+.cc.cabg .ce{background:#fffbeb}
+.cc.lung .ce{background:#ecfeff}
+.cn{font-size:17px;font-weight:900;margin-bottom:5px}
+.ck{font-size:13px;color:var(--muted);font-weight:600}
+.ck span{color:var(--text);font-weight:800}
+/* PATIENT LIST */
+.pl{display:flex;flex-direction:column;gap:10px}
+.pr{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .15s;box-shadow:var(--sh)}
+.pr:hover{border-color:var(--p);box-shadow:var(--shm);transform:translateX(3px)}
+.pav{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0}
+.pn{font-weight:800;font-size:14px}
+.pm{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
+.sbg{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap;flex-shrink:0}
+.sa{background:#f0fdf4;color:#16a34a}
+.sp{background:var(--acl);color:#d97706}
+.sq{background:#fef9c3;color:#a16207}
+/* SEARCH */
+.srch{position:relative;margin-bottom:16px}
+.srch input{padding-left:40px;border-radius:var(--r)}
+.srch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.4}
+/* DETAIL TABS */
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.dlbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:800;margin-bottom:4px}
+.dval{font-size:14.5px;font-weight:700}
+.stl{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:18px;gap:2px;overflow-x:auto}
+.tab{padding:10px 18px;font-size:13.5px;font-weight:800;color:var(--muted);border:none;background:transparent;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap}
+.tab.act{color:var(--p);border-bottom-color:var(--p)}
+/* CHAT */
+.chw{display:flex;flex-direction:column;height:400px}
+.cms{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 14px}
+.mb{max-width:78%;padding:11px 15px;font-size:14px;line-height:1.55;word-break:break-word;font-weight:600}
+.mb.patient{background:#f3f0ff;border:1.5px solid #ddd6fe;border-radius:18px 18px 18px 4px;align-self:flex-start}
+.mb.doctor{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-radius:18px 18px 4px 18px;align-self:flex-end}
+.mt{font-size:10px;margin-top:5px;opacity:.6;font-weight:600}
+.cir{display:flex;gap:8px;align-items:center;border-top:1.5px solid var(--border);padding-top:12px;margin-top:8px}
+.ci{flex:1;padding:11px 16px;border:2px solid var(--border);border-radius:25px;font-size:14px;outline:none;transition:border .2s;font-family:'Nunito',sans-serif;background:#fff;font-weight:600}
+.ci:focus{border-color:var(--p)}
+.sndb{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.sndb:hover{transform:scale(1.08);box-shadow:0 4px 12px rgba(124,58,237,.35)}
+.vcb{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.vcb:hover{background:var(--pl);border-color:var(--p)}
+@keyframes rp{0%,100%{opacity:1}50%{opacity:.5}}
+/* APPOINTMENTS */
+.al{display:flex;flex-direction:column;gap:10px}
+.ac{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:15px 20px;display:flex;align-items:center;gap:16px;box-shadow:var(--sh);transition:all .2s}
+.ac:hover{box-shadow:var(--shm);transform:translateY(-2px)}
+.adb{background:linear-gradient(135deg,var(--pl),#ede9fe);border-radius:14px;padding:10px 14px;text-align:center;flex-shrink:0;min-width:58px;border:1.5px solid var(--pa)}
+.ad{font-size:24px;font-weight:900;color:var(--p);line-height:1}
+.am{font-size:10px;text-transform:uppercase;color:var(--p);letter-spacing:.5px;font-weight:800}
+.ain .apn{font-weight:800;font-size:14px}
+.ain .ano{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600}
+.att{margin-left:auto;font-weight:800;font-size:14px;color:var(--p);white-space:nowrap;background:var(--pl);padding:6px 12px;border-radius:10px}
+/* NOTIFICATIONS */
+.nfl{display:flex;flex-direction:column;gap:10px}
+.nfi{display:flex;gap:13px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,var(--pl),#ede9fe);border:1.5px solid var(--pa)}
+.nd{width:10px;height:10px;border-radius:50%;background:var(--p);flex-shrink:0;margin-top:5px}
+.nt{font-size:13.5px;line-height:1.55;font-weight:700}
+.ntm{font-size:11px;color:var(--muted);margin-top:3px;font-weight:600}
+/* UPLOAD */
+.uz{border:2.5px dashed var(--pa);border-radius:var(--r);padding:32px;text-align:center;color:var(--muted);cursor:pointer;transition:all .2s;background:var(--pl)}
+.uz:hover{border-color:var(--p);background:#ede9fe}
+.ufl{display:flex;align-items:center;gap:11px;padding:12px 16px;background:var(--pl);border-radius:12px;margin-top:10px;font-size:13px;font-weight:700;color:var(--p);border:1.5px solid var(--pa)}
+/* PRESCRIPTIONS */
+.rx-card{background:linear-gradient(135deg,#f3f0ff,#ede9fe);border:1.5px solid var(--pa);border-radius:var(--r);padding:18px;margin-bottom:12px}
+.rx-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rx-title{font-size:14px;font-weight:900;color:var(--p)}
+.rx-date{font-size:11px;color:var(--muted);font-weight:700}
+.rx-body{font-size:13.5px;line-height:1.8;white-space:pre-wrap;font-weight:600}
+/* VISIT LOG */
+.vl-item{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.vl-date{font-size:12px;font-weight:800;color:var(--p);margin-bottom:6px}
+.vl-notes{font-size:13.5px;color:var(--text);line-height:1.7;font-weight:600}
+/* MODAL */
+.mbg{position:fixed;inset:0;background:rgba(30,20,50,.5);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+.mo{background:#fff;border-radius:var(--rx);box-shadow:var(--shl);width:100%;max-width:520px;max-height:92vh;overflow-y:auto}
+.moh{padding:22px 24px 18px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mot{font-size:18px;font-weight:900}
+.moc{width:32px;height:32px;border-radius:50%;border:none;background:var(--bg);color:var(--muted);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700}
+.moc:hover{background:var(--redl);color:var(--red)}
+.mob{padding:22px 24px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* MISC */
+.bb{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer;margin-bottom:18px;background:none;border:none;padding:0;font-family:'Nunito',sans-serif;font-weight:700}
+.bb:hover{color:var(--p)}
+.es{text-align:center;padding:40px 20px;color:var(--muted)}
+.es-icon{font-size:48px;margin-bottom:12px}
+.rf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.pill{background:var(--pl);color:var(--p);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:800;border:1.5px solid var(--pa)}
+.pill-green{background:var(--greenl);color:var(--green);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:800}
+.pill-acc{background:var(--acl);color:#d97706;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:800}
+.rb{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.fe{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.sp2{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.doctor-ctrl{background:linear-gradient(135deg,#eff6ff,#dbeafe);border-radius:14px;padding:16px 18px;margin-bottom:16px;border:1.5px solid #bfdbfe}
+.doctor-ctrl-title{font-size:11px;font-weight:900;color:#1d4ed8;margin-bottom:12px;text-transform:uppercase;letter-spacing:.7px}
+.section-divider{height:1.5px;background:var(--border);margin:18px 0}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useRef,useMemo}=React;
+
+// == PASTE THE DOCTOR UID HERE AFTER SIGNING UP ==
+const DOCTOR_UID="PASTE_DOCTOR_UID_HERE";
+
+const TX={
+en:{
+  app:"ClinicConnect",
+  si:"Sign In",su:"Sign Up",email:"Email Address",pwd:"Password",nm:"Full Name",ph:"Phone Number",
+  orC:"or continue with",wG:"Continue with Google",wP:"Continue with Phone",
+  sOTP:"Send OTP",vOTP:"Verify OTP",otpOk:"OTP sent! Check your messages.",
+  lSub:"Welcome back",suSub:"Create your account",
+  dash:"Dashboard",clinics:"Clinics",appts:"Appointments",notifs:"Notifications",search:"Search",
+  myDet:"My Details",myAppts:"My Appointments",myMsgs:"Messages",myRx:"Prescriptions",logout:"Log Out",
+  valve:"Valve Clinic",cabg:"CABG Clinic",lung:"Lung Clinic",
+  totPat:"Total Patients",todayA:"Today",pendQ:"Queries",upcomA:"Upcoming",
+  patDet:"Patient Details",editD:"Medical Info",
+  fname:"Full Name",age:"Age",sex:"Sex",ip:"IP Number (optional)",diag:"Diagnosis",proc:"Procedure Done",hist:"Patient History",
+  assignC:"Assign Clinic",save:"Save",cancel:"Cancel",
+  typeM:"Type a message...",recM:"Recording...",
+  schedA:"Schedule Appointment",date:"Date",time:"Time",notes:"Notes",schedFor:"Patient",notify:"Schedule & Notify",
+  upT:"Upload Prescription / Documents",upS:"Click to upload (PDF, JPG, PNG)",
+  noMsg:"No messages yet",noPat:"No patients yet",
+  chat:"Chat",docs:"Documents",rx:"Prescriptions",visits:"Visit Log",back:"Back",
+  male:"Male",female:"Female",other:"Other",
+  active:"Active",pending:"Pending",hasQuery:"Has Query",
+  hiP:"Hello",at:"at",
+  upcomA2:"Upcoming Appointments",editBtn:"Edit",pats:"Patients",schedBtn:"Schedule",
+  selC:"Select clinic",noAppts:"No appointments yet",
+  cpTitle:"Complete Your Profile",cpSub:"Tell us a little about yourself.",
+  cpBtn:"Save & Continue",pendMsg:"Profile submitted! Your doctor will review and assign you to a clinic.",
+  docRole:"Doctor (Admin)",patRole:"Patient",welcomeD:"Welcome back, Doctor",
+  addPat:"Add Patient",addPatTitle:"Add New Patient Manually",
+  writeRx:"Write Prescription",rxTitle:"New Prescription",rxText:"Prescription details...",
+  logVisit:"Log Visit",visitTitle:"Log Patient Visit",visitNotes:"Visit notes, observations...",
+  searchPat:"Search patients by name or IP...",
+  remMe:"Remember me",
+  noRx:"No prescriptions yet",noVisits:"No visit logs yet",
+  myClinic:"My Clinic",
+},
+ta:{
+  app:"கிளினிக் கனெக்ட்",
+  si:"உள்நுழைக",su:"கணக்கு உருவாக்கு",email:"மின்னஞ்சல்",pwd:"கடவுச்சொல்",nm:"முழு பெயர்",ph:"தொலைபேசி எண்",
+  orC:"அல்லது தொடரவும்",wG:"Google மூலம்",wP:"தொலைபேசி மூலம்",
+  sOTP:"OTP அனுப்பு",vOTP:"OTP சரிபார்",otpOk:"OTP அனுப்பப்பட்டது!",
+  lSub:"மீண்டும் வரவேற்கிறோம்",suSub:"கணக்கு உருவாக்கவும்",
+  dash:"டாஷ்போர்டு",clinics:"கிளினிக்கள்",appts:"சந்திப்புகள்",notifs:"அறிவிப்புகள்",search:"தேடு",
+  myDet:"என் விவரங்கள்",myAppts:"என் சந்திப்புகள்",myMsgs:"செய்திகள்",myRx:"மருந்துச்சீட்டு",logout:"வெளியேறு",
+  valve:"வால்வ் கிளினிக்",cabg:"CABG கிளினிக்",lung:"நுரையீரல் கிளினிக்",
+  totPat:"மொத்த நோயாளிகள்",todayA:"இன்று",pendQ:"கேள்விகள்",upcomA:"வரவிருக்கும்",
+  patDet:"நோயாளி விவரங்கள்",editD:"மருத்துவ தகவல்",
+  fname:"முழு பெயர்",age:"வயது",sex:"பாலினம்",ip:"IP எண் (விருப்பமானது)",diag:"நோயறிதல்",proc:"சிகிச்சை",hist:"நோயாளி வரலாறு",
+  assignC:"கிளினிக் நியமி",save:"சேமி",cancel:"ரத்து",
+  typeM:"செய்தி எழுதுங்கள்...",recM:"பதிவாகிறது...",
+  schedA:"சந்திப்பு திட்டமிடு",date:"தேதி",time:"நேரம்",notes:"குறிப்புகள்",schedFor:"நோயாளி",notify:"திட்டமிடு & அறிவி",
+  upT:"மருந்துச்சீட்டு / ஆவணங்கள் பதிவேற்றவும்",upS:"பதிவேற்ற கிளிக் செய்யவும்",
+  noMsg:"செய்திகள் இல்லை",noPat:"நோயாளிகள் இல்லை",
+  chat:"அரட்டை",docs:"ஆவணங்கள்",rx:"மருந்துச்சீட்டு",visits:"வருகை பதிவு",back:"திரும்பு",
+  male:"ஆண்",female:"பெண்",other:"மற்றவை",
+  active:"செயலில்",pending:"நிலுவையில்",hasQuery:"கேள்வி உள்ளது",
+  hiP:"வணக்கம்",at:"நேரம்",
+  upcomA2:"வரவிருக்கும் சந்திப்புகள்",editBtn:"திருத்து",pats:"நோயாளிகள்",schedBtn:"திட்டமிடு",
+  selC:"கிளினிக் தேர்ந்தெடு",noAppts:"சந்திப்புகள் இல்லை",
+  cpTitle:"உங்கள் சுயவிவரம் பூர்த்தி செய்யுங்கள்",cpSub:"உங்களைப் பற்றி சொல்லுங்கள்.",
+  cpBtn:"சேமி & தொடர்",pendMsg:"சுயவிவரம் சமர்ப்பிக்கப்பட்டது! மருத்துவர் மதிப்பாய்வு செய்வார்.",
+  docRole:"மருத்துவர் (நிர்வாகி)",patRole:"நோயாளி",welcomeD:"வணக்கம், மருத்துவரே",
+  addPat:"நோயாளி சேர்",addPatTitle:"புதிய நோயாளியை கைமுறையாக சேர்க்கவும்",
+  writeRx:"மருந்துச்சீட்டு எழுது",rxTitle:"புதிய மருந்துச்சீட்டு",rxText:"மருந்துச்சீட்டு விவரங்கள்...",
+  logVisit:"வருகை பதிவு",visitTitle:"நோயாளி வருகை பதிவு",visitNotes:"வருகை குறிப்புகள்...",
+  searchPat:"பெயர் அல்லது IP எண்ணால் தேடுங்கள்...",
+  remMe:"என்னை நினைவில் வை",
+  noRx:"மருந்துச்சீட்டுகள் இல்லை",noVisits:"வருகை பதிவுகள் இல்லை",
+  myClinic:"என் கிளினிக்",
+}};
+
+function Ic({n,s=16,c="currentColor"}){
+  const ic={
+    home:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+    clinic:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>,
+    cal:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+    chat:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>,
+    bell:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>,
+    user:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+    up:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>,
+    mic:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
+    snd:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+    edit:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+    back:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>,
+    play:<svg width={s} height={s} viewBox="0 0 24 24" fill={c}><polygon points="5 3 19 12 5 21 5 3"/></svg>,
+    pause:<svg width={s} height={s} viewBox="0 0 24 24" fill={c}><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>,
+    pats:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>,
+    heart:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>,
+    file:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>,
+    rx:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>,
+    visit:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+    plus:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    search:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+    trash:<svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>,
+    google:<svg width={s} height={s} viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>,
+  };
+  return ic[n]||null;
+}
+
+/* ══ MAIN APP ══ */
+function App(){
+  const [lang,setLang]=useState("en");
+  const [fbOk,setFbOk]=useState(!!window._fb);
+  const [authUser,setAuthUser]=useState(null);
+  const [profile,setProfile]=useState(null);
+  const [loading,setLoading]=useState(true);
+  const t=TX[lang];
+  useEffect(()=>{if(!window._fb){const h=()=>setFbOk(true);window.addEventListener("fbReady",h);return()=>window.removeEventListener("fbReady",h);}},[]);
+  useEffect(()=>{
+    if(!fbOk)return;
+    const {auth,onAuthStateChanged,db,doc,getDoc}=window._fb;
+    const timer=setTimeout(()=>setLoading(false),3000);
+    const unsub=onAuthStateChanged(auth,async u=>{
+      clearTimeout(timer);setAuthUser(u);
+      if(u){try{const s=await getDoc(doc(db,"users",u.uid));setProfile(s.exists()?s.data():null);}catch(e){setProfile(null);}}
+      else setProfile(null);
+      setLoading(false);
+    });
+    return()=>{clearTimeout(timer);unsub();};
+  },[fbOk]);
+  if(!fbOk||loading)return(
+    <div className="ls">
+      <div className="ll"><Ic n="heart" s={30} c="white"/></div>
+      <div className="lt">Loading... please wait</div>
+    </div>
+  );
+  if(!authUser)return <AuthPage t={t} lang={lang} setLang={setLang} onAuth={(u,p)=>{setAuthUser(u);setProfile(p);}}/>;
+  const isDoc=authUser.uid===DOCTOR_UID;
+  if(!profile&&!isDoc)return <CompleteProfile t={t} authUser={authUser} onDone={p=>setProfile(p)} lang={lang} setLang={setLang} onLogout={()=>window._fb.signOut(window._fb.auth)}/>;
+  if(isDoc)return <DocApp t={t} lang={lang} setLang={setLang} authUser={authUser} onLogout={()=>window._fb.signOut(window._fb.auth)}/>;
+  return <PatApp t={t} lang={lang} setLang={setLang} authUser={authUser} profile={profile} setProfile={setProfile} onLogout={()=>window._fb.signOut(window._fb.auth)}/>;
+}
+
+/* ══ AUTH PAGE ══ */
+function AuthPage({t,lang,setLang,onAuth}){
+  const [mode,setMode]=useState("signin");
+  const [email,setEmail]=useState("");
+  const [pwd,setPwd]=useState("");
+  const [name,setName]=useState("");
+  const [phone,setPhone]=useState("");
+  const [otp,setOtp]=useState("");
+  const [otpSent,setOtpSent]=useState(false);
+  const [confirm,setConfirm]=useState(null);
+  const [err,setErr]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [remember,setRemember]=useState(true);
+  const rcRef=useRef(null);
+  async function doGoogle(){
+    setErr("");setLoading(true);
+    try{
+      const {auth,GoogleAuthProvider,signInWithPopup,db,doc,getDoc,setPersistence,browserLocalPersistence,browserSessionPersistence}=window._fb;
+      await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+      const r=await signInWithPopup(auth,new GoogleAuthProvider());
+      const s=await getDoc(doc(db,"users",r.user.uid));
+      onAuth(r.user,s.exists()?s.data():null);
+    }catch(e){setErr(e.message);}
+    setLoading(false);
+  }
+  async function doEmail(){
+    setErr("");setLoading(true);
+    try{
+      const {auth,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile,db,doc,getDoc,setPersistence,browserLocalPersistence,browserSessionPersistence}=window._fb;
+      await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+      if(mode==="signup"){
+        const c=await createUserWithEmailAndPassword(auth,email,pwd);
+        await updateProfile(c.user,{displayName:name});
+        onAuth(c.user,null);
+      }else{
+        const c=await signInWithEmailAndPassword(auth,email,pwd);
+        const s=await getDoc(doc(db,"users",c.user.uid));
+        onAuth(c.user,s.exists()?s.data():null);
+      }
+    }catch(e){
+      const m={"auth/user-not-found":"No account found.","auth/wrong-password":"Wrong password.","auth/email-already-in-use":"Email already registered. Sign in instead.","auth/weak-password":"Password must be at least 6 characters."};
+      setErr(m[e.code]||e.message);
+    }
+    setLoading(false);
+  }
+  async function sendOTP(){
+    setErr("");setLoading(true);
+    try{
+      const {auth,RecaptchaVerifier,signInWithPhoneNumber}=window._fb;
+      if(!window._rc)window._rc=new RecaptchaVerifier(auth,rcRef.current,{size:"invisible"});
+      const r=await signInWithPhoneNumber(auth,phone,window._rc);
+      setConfirm(r);setOtpSent(true);
+    }catch(e){setErr(e.message);}
+    setLoading(false);
+  }
+  async function verifyOTP(){
+    setErr("");setLoading(true);
+    try{
+      const {db,doc,getDoc}=window._fb;
+      const r=await confirm.confirm(otp);
+      const s=await getDoc(doc(db,"users",r.user.uid));
+      onAuth(r.user,s.exists()?s.data():null);
+    }catch(e){setErr("Invalid OTP.");}
+    setLoading(false);
+  }
+  return(
+    <div className="aw">
+      <div className="apl">
+        <div className="apl-logo"><div className="apl-logo-ic"><Ic n="heart" s={24} c="white"/></div><span className="apl-logo-tx">{t.app}</span></div>
+        <div className="apl-title">Your Clinic,<br/>Connected.</div>
+        <div className="apl-sub">Manage patient records, appointments, prescriptions and communicate — all in one place.</div>
+        {[["heart","Valve, CABG & Lung Clinics"],["rx","Digital prescriptions"],["cal","Smart appointment scheduling"],["chat","Direct doctor messaging"],["bell","Real-time notifications"],["visit","Visit history logs"]].map(([ic,tx])=>(
+          <div className="apl-ft" key={tx}><div className="apl-ftic"><Ic n={ic} s={15} c="rgba(255,255,255,.9)"/></div><div className="apl-fttx">{tx}</div></div>
+        ))}
+      </div>
+      <div className="afs">
+        <div className="ab">
+          <div className="lr" style={{marginBottom:20}}>
+            <button className={"lb"+(lang==="en"?" act":"")} onClick={()=>setLang("en")}>English</button>
+            <button className={"lb"+(lang==="ta"?" act":"")} onClick={()=>setLang("ta")}>தமிழ்</button>
+          </div>
+          {mode==="phone"?(
+            <div>
+              <div style={{marginBottom:22}}><div style={{fontSize:22,fontWeight:900,marginBottom:4}}>{t.wP}</div><div style={{fontSize:13,color:"var(--muted)",fontWeight:600}}>Enter your phone number to receive a verification code</div></div>
+              {err&&<div className="err">{err}</div>}
+              {otpSent&&<div className="ok">&#10003; {t.otpOk}</div>}
+              {!otpSent?(
+                <div>
+                  <div className="fg"><label>{t.ph}</label><input className="inp" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+91 98765 43210"/></div>
+                  <div ref={rcRef}/>
+                  <button className="btn btn-p" onClick={sendOTP} disabled={loading||!phone}>{loading?<span className="sp2"/>:t.sOTP}</button>
+                </div>
+              ):(
+                <div>
+                  <div className="fg"><label>Enter OTP</label><input className="inp" value={otp} onChange={e=>setOtp(e.target.value)} placeholder="6-digit code" maxLength={6}/></div>
+                  <button className="btn btn-p" onClick={verifyOTP} disabled={loading||otp.length<6}>{loading?<span className="sp2"/>:t.vOTP}</button>
+                </div>
+              )}
+              <div style={{textAlign:"center",marginTop:16,fontSize:13,color:"var(--muted)",fontWeight:700}}><a style={{color:"var(--p)",cursor:"pointer"}} onClick={()=>{setMode("signin");setErr("");}}>← Back to Sign In</a></div>
+            </div>
+          ):(
+            <div>
+              <div className="at">
+                <button className={"atb"+(mode==="signin"?" act":"")} onClick={()=>{setMode("signin");setErr("");}}>Sign In</button>
+                <button className={"atb"+(mode==="signup"?" act":"")} onClick={()=>{setMode("signup");setErr("");}}>Sign Up</button>
+              </div>
+              {err&&<div className="err">{err}</div>}
+              {mode==="signup"&&<div className="fg"><label>{t.nm}</label><input className="inp" value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name"/></div>}
+              <div className="fg"><label>{t.email}</label><input className="inp" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div>
+              <div className="fg"><label>{t.pwd}</label><input className="inp" type="password" value={pwd} onChange={e=>setPwd(e.target.value)} placeholder="••••••••" onKeyDown={e=>e.key==="Enter"&&doEmail()}/></div>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:16}}>
+                <input type="checkbox" id="rem" checked={remember} onChange={e=>setRemember(e.target.checked)} style={{width:16,height:16,accentColor:"var(--p)",cursor:"pointer"}}/>
+                <label htmlFor="rem" style={{fontSize:13.5,color:"var(--muted)",cursor:"pointer",fontWeight:700}}>{t.remMe}</label>
+              </div>
+              <button className="btn btn-p" onClick={doEmail} disabled={loading||!email||!pwd||(mode==="signup"&&!name)}>{loading?<span className="sp2"/>:(mode==="signin"?t.si:t.su)}</button>
+              <div className="bdiv">{t.orC}</div>
+              <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                <button className="btn btn-ol" onClick={doGoogle}><Ic n="google" s={18}/>{t.wG}</button>
+                <button className="btn btn-ol" onClick={()=>{setMode("phone");setErr("");}}>&#128242; {t.wP}</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══ COMPLETE PROFILE (patient signup - no proc/hist) ══ */
+function CompleteProfile({t,authUser,onDone,lang,setLang,onLogout}){
+  const [form,setForm]=useState({name:authUser.displayName||"",age:"",sex:"Female",ip:"",diag:""});
+  const [loading,setLoading]=useState(false);
+  const [done,setDone]=useState(false);
+  async function submit(){
+    setLoading(true);
+    const {db,doc,setDoc,serverTimestamp}=window._fb;
+    const p={...form,proc:"",hist:"",uid:authUser.uid,email:authUser.email||"",clinic:"",status:"pending",createdAt:serverTimestamp()};
+    await setDoc(doc(db,"users",authUser.uid),p);
+    setDone(true);onDone(p);setLoading(false);
+  }
+  if(done)return(
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:"var(--bg)"}}>
+      <div style={{background:"#fff",borderRadius:24,padding:"44px 40px",maxWidth:420,textAlign:"center",boxShadow:"var(--shm)"}}>
+        <div style={{fontSize:52,marginBottom:16}}>&#9989;</div>
+        <div style={{fontSize:22,fontWeight:900,marginBottom:10}}>Profile Submitted!</div>
+        <div style={{color:"var(--muted)",fontSize:14,lineHeight:1.8,fontWeight:600}}>{t.pendMsg}</div>
+        <button className="btn btn-p" style={{marginTop:28}} onClick={onLogout}>{t.logout}</button>
+      </div>
+    </div>
+  );
+  return(
+    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div style={{background:"#fff",borderRadius:24,padding:"36px 32px",width:"100%",maxWidth:480,boxShadow:"var(--shm)"}}>
+        <div className="rb" style={{marginBottom:22}}>
+          <div><div style={{fontSize:22,fontWeight:900,marginBottom:5}}>{t.cpTitle}</div><div style={{fontSize:14,color:"var(--muted)",fontWeight:600}}>{t.cpSub}</div></div>
+          <div className="lr" style={{marginBottom:0}}>
+            <button className={"lb"+(lang==="en"?" act":"")} onClick={()=>setLang("en")}>EN</button>
+            <button className={"lb"+(lang==="ta"?" act":"")} onClick={()=>setLang("ta")}>தமிழ்</button>
+          </div>
+        </div>
+        <div className="fr">
+          <div className="fg"><label>{t.fname}</label><input className="inp" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/></div>
+          <div className="fg"><label>{t.age}</label><input className="inp" value={form.age} onChange={e=>setForm(f=>({...f,age:e.target.value}))}/></div>
+        </div>
+        <div className="fr">
+          <div className="fg"><label>{t.sex}</label><select className="inp" value={form.sex} onChange={e=>setForm(f=>({...f,sex:e.target.value}))}><option value="Female">{t.female}</option><option value="Male">{t.male}</option><option value="Other">{t.other}</option></select></div>
+          <div className="fg"><label>{t.ip}</label><input className="inp" value={form.ip} onChange={e=>setForm(f=>({...f,ip:e.target.value}))} placeholder="Optional"/></div>
+        </div>
+        <div className="fg"><label>{t.diag}</label><input className="inp" value={form.diag} onChange={e=>setForm(f=>({...f,diag:e.target.value}))} placeholder="Your diagnosis (if known)"/></div>
+        <div className="fe">
+          <button className="btn-sm bso" onClick={onLogout}>{t.logout}</button>
+          <button className="btn btn-p" style={{width:"auto",padding:"11px 28px"}} onClick={submit} disabled={loading||!form.name||!form.age}>{loading?<span className="sp2"/>:t.cpBtn}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══ SIDEBAR ══ */
+function Sidebar({t,lang,setLang,name,photoURL,role,navs,page,setPage,notifCount,onLogout}){
+  return(
+    <div className="sb">
+      <div className="sb-lo"><div className="sb-lo-ic"><Ic n="heart" s={20} c="white"/></div><span className="sb-lo-tx">{t.app}</span></div>
+      <div className="sb-us"><div className="sb-av">{photoURL?<img src={photoURL} alt=""/>:(name||"?")[0].toUpperCase()}</div><div><div className="sb-nm">{name}</div><div className="sb-rl">{role}</div></div></div>
+      <nav className="sb-nv">
+        {navs.map(n=>(
+          <div key={n.k} className={"ni"+(page===n.k?" act":"")} onClick={()=>setPage(n.k)}>
+            <Ic n={n.ic} s={17}/>{n.label}{n.k==="notifs"&&notifCount>0&&<span className="nbg">{notifCount}</span>}
+          </div>
+        ))}
+      </nav>
+      <div className="sb-bt">
+        <div className="lsw"><button className={"lo"+(lang==="en"?" act":"")} onClick={()=>setLang("en")}>EN</button><button className={"lo"+(lang==="ta"?" act":"")} onClick={()=>setLang("ta")}>தமிழ்</button></div>
+        <button className="lb2" onClick={onLogout}>{t.logout}</button>
+      </div>
+    </div>
+  );
+}
+
+/* ══ BOTTOM NAV (mobile) ══ */
+function BottomNav({navs,page,setPage,notifCount}){
+  return(
+    <div className="bnav">
+      {navs.map(n=>(
+        <button key={n.k} className={"bn-item"+(page===n.k?" act":"")} onClick={()=>setPage(n.k)}>
+          <Ic n={n.ic} s={20} c={page===n.k?"var(--p)":"var(--light)"}/>
+          {n.k==="notifs"&&notifCount>0&&<span className="bn-dot"/>}
+          <span>{n.short||n.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ══ DOCTOR APP ══ */
+function DocApp({t,lang,setLang,authUser,onLogout}){
+  const [page,setPage]=useState("dash");
+  const [selC,setSelC]=useState(null);
+  const [selPid,setSelPid]=useState(null);
+  const [ptab,setPtab]=useState("details");
+  const [patients,setPatients]=useState([]);
+  const [appts,setAppts]=useState([]);
+  const [notifs,setNotifs]=useState([]);
+  const [showNM,setShowNM]=useState(false);
+  const [showAddPat,setShowAddPat]=useState(false);
+  const {db,collection,onSnapshot,query,orderBy}=window._fb;
+  const clinics=[{k:"valve",name:t.valve,emoji:"❤️",cls:"valve"},{k:"cabg",name:t.cabg,emoji:"🫀",cls:"cabg"},{k:"lung",name:t.lung,emoji:"🫁",cls:"lung"}];
+  const navs=[{k:"dash",ic:"home",label:t.dash,short:"Home"},{k:"clinics",ic:"clinic",label:t.clinics,short:"Clinics"},{k:"appts",ic:"cal",label:t.appts,short:"Appts"},{k:"notifs",ic:"bell",label:t.notifs,short:"Alerts"}];
+  useEffect(()=>onSnapshot(collection(db,"users"),s=>setPatients(s.docs.filter(d=>d.id!==authUser.uid).map(d=>({id:d.id,...d.data()})))),[]);
+  useEffect(()=>onSnapshot(query(collection(db,"appointments"),orderBy("createdAt","desc")),s=>setAppts(s.docs.map(d=>({id:d.id,...d.data()})))),[]);
+  useEffect(()=>onSnapshot(query(collection(db,"notifications"),orderBy("createdAt","desc")),s=>setNotifs(s.docs.map(d=>({id:d.id,...d.data()})))),[]);
+  function goPage(k){setPage(k);setSelC(null);setSelPid(null);}
+  const selPat=selPid?patients.find(p=>p.id===selPid):null;
+  const topTitle=selPat?selPat.name:selC?clinics.find(c=>c.k===selC)?.name:{dash:t.dash,clinics:t.clinics,appts:t.appts,notifs:t.notifs}[page]||"";
+  const unread=notifs.filter(n=>!n.read).length;
+  return(
+    <div className="app">
+      <Sidebar t={t} lang={lang} setLang={setLang} name={authUser.displayName||authUser.email||"Doctor"} photoURL={authUser.photoURL} role={t.docRole} navs={navs} page={page} setPage={goPage} notifCount={unread} onLogout={onLogout}/>
+      <div className="mn">
+        <div className="tb">
+          <div className="tb-ti">{topTitle}</div>
+          <div className="tb-r">
+            <button className="btn-sm bsg" onClick={()=>setShowAddPat(true)}><Ic n="plus" s={14} c="white"/>{t.addPat}</button>
+            <button className="ib" onClick={()=>setShowNM(true)}><Ic n="bell" s={17}/>{unread>0&&<span className="dot"/>}</button>
+          </div>
+        </div>
+        <div className="ct">
+          {page==="dash"&&!selPat&&<DocDash t={t} patients={patients} appts={appts} onSelPat={id=>{setSelPid(id);setPtab("details");setPage("clinics");}}/>}
+          {page==="clinics"&&!selC&&!selPat&&<ClinicsView t={t} clinics={clinics} patients={patients} onSelect={k=>setSelC(k)}/>}
+          {page==="clinics"&&selC&&!selPat&&<ClinicPats t={t} clinicKey={selC} clinics={clinics} patients={patients.filter(p=>p.clinic===selC)} onBack={()=>setSelC(null)} onSel={id=>{setSelPid(id);setPtab("details");}}/>}
+          {selPat&&<PatDetail t={t} pat={selPat} appts={appts} isDoc={true} onBack={()=>setSelPid(null)} tab={ptab} setTab={setPtab} clinics={clinics}/>}
+          {page==="appts"&&!selPat&&<ApptsPage t={t} appts={appts}/>}
+          {page==="notifs"&&!selPat&&<NotifsPage t={t} notifs={notifs}/>}
+        </div>
+      </div>
+      <BottomNav navs={navs} page={page} setPage={goPage} notifCount={unread}/>
+      {showNM&&<div className="mbg" onClick={()=>setShowNM(false)}><div className="mo" onClick={e=>e.stopPropagation()}><div className="moh"><div className="mot">{t.notifs}</div><button className="moc" onClick={()=>setShowNM(false)}>&#10005;</button></div><div className="mob"><NotifsPage t={t} notifs={notifs}/></div></div></div>}
+      {showAddPat&&<AddPatientModal t={t} onClose={()=>setShowAddPat(false)} clinics={clinics}/>}
+    </div>
+  );
+}
+
+function DocDash({t,patients,appts,onSelPat}){
+  const today=new Date().toISOString().split("T")[0];
+  const stats=[
+    {l:t.totPat,v:patients.length,c:"var(--p)",bg:"var(--pl)",i:"pats",emoji:"👥"},
+    {l:t.todayA,v:appts.filter(a=>a.date===today).length,c:"#0891b2",bg:"#ecfeff",i:"cal",emoji:"📅"},
+    {l:t.pendQ,v:patients.filter(p=>p.status==="hasQuery").length,c:"#d97706",bg:"var(--acl)",i:"chat",emoji:"❓"},
+    {l:t.upcomA,v:appts.length,c:"#059669",bg:"#ecfdf5",i:"cal",emoji:"⏰"},
+  ];
+  const pending=patients.filter(p=>p.status==="pending");
+  return(
+    <div>
+      <div style={{fontSize:22,fontWeight:900,marginBottom:22}}>{t.welcomeD} 👋</div>
+      <div className="g4" style={{marginBottom:24}}>
+        {stats.map((s,i)=>(
+          <div className="sc" key={i} style={{borderLeft:"4px solid "+s.c}}>
+            <div className="sc-ic" style={{background:s.bg}}><span style={{fontSize:22}}>{s.emoji}</span></div>
+            <div className="sc-v" style={{color:s.c}}>{s.v}</div>
+            <div className="sc-l">{s.l}</div>
+          </div>
+        ))}
+      </div>
+      <div className="g2">
+        <div className="card">
+          <div className="stl"><Ic n="cal" s={16} c="var(--p)"/>{t.upcomA2}</div>
+          {appts.slice(0,5).map((a,i)=>(
+            <div key={i} style={{padding:"10px 0",borderBottom:"1.5px solid var(--border)",fontSize:13}}>
+              <div style={{fontWeight:800}}>{a.patName}</div>
+              <div style={{color:"var(--muted)",marginTop:2,fontWeight:600}}>{a.date} {t.at} {a.time}</div>
+            </div>
+          ))}
+          {!appts.length&&<div className="es"><div className="es-icon">📅</div><div style={{fontWeight:700}}>{t.noAppts}</div></div>}
+        </div>
+        <div className="card">
+          <div className="stl"><Ic n="pats" s={16} c="var(--p)"/>Pending Review ({pending.length})</div>
+          {pending.slice(0,5).map((p,i)=>(
+            <div key={i} onClick={()=>onSelPat(p.id)} style={{padding:"10px 0",borderBottom:"1.5px solid var(--border)",fontSize:13,display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
+              <div><div style={{fontWeight:800}}>{p.name}</div><div style={{color:"var(--muted)",fontWeight:600}}>{p.email}</div></div>
+              <span className="sbg sp">Pending</span>
+            </div>
+          ))}
+          {!pending.length&&<div style={{color:"var(--muted)",fontSize:13,padding:"10px 0",fontWeight:600}}>No pending patients ✓</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClinicsView({t,clinics,patients,onSelect}){
+  return(
+    <div>
+      <div style={{color:"var(--muted)",fontSize:14,fontWeight:600}}>Select a clinic to view and manage patients.</div>
+      <div className="cg">
+        {clinics.map(c=>{
+          const cnt=patients.filter(p=>p.clinic===c.k).length;
+          return(
+            <div key={c.k} className={"cc "+c.cls} onClick={()=>onSelect(c.k)}>
+              <div className="ce">{c.emoji}</div>
+              <div className="cn">{c.name}</div>
+              <div className="ck"><span>{cnt}</span> {t.pats}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ClinicPats({t,clinicKey,clinics,patients,onBack,onSel}){
+  const [srch,setSrch]=useState("");
+  const cl=clinics.find(c=>c.k===clinicKey);
+  const filtered=useMemo(()=>patients.filter(p=>(p.name||"").toLowerCase().includes(srch.toLowerCase())||(p.ip||"").includes(srch)),[patients,srch]);
+  return(
+    <div>
+      <button className="bb" onClick={onBack}><Ic n="back" s={16}/> {t.back}</button>
+      <div className="rf"><span style={{fontSize:26}}>{cl?.emoji}</span><span style={{fontWeight:900,fontSize:19}}>{cl?.name}</span><span className="pill">{patients.length} {t.pats}</span></div>
+      <div className="srch"><Ic n="search" s={16} c="var(--muted)"/><input className="inp" placeholder={t.searchPat} value={srch} onChange={e=>setSrch(e.target.value)}/></div>
+      {filtered.length
+        ?<div className="pl">{filtered.map(p=>(
+          <div key={p.id} className="pr" onClick={()=>onSel(p.id)}>
+            <div className="pav">{(p.name||"?")[0].toUpperCase()}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div className="pn">{p.name}</div>
+              <div className="pm">{p.age}y &middot; {p.sex} &middot; {p.ip||"No IP"}</div>
+            </div>
+            <div className="pm" style={{maxWidth:140,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.diag}</div>
+            <span className={"sbg "+(p.status==="active"?"sa":p.status==="pending"?"sp":"sq")}>{t[p.status]||p.status}</span>
+          </div>
+        ))}</div>
+        :<div className="es"><div className="es-icon">🔍</div><div style={{fontWeight:700}}>{t.noPat}</div></div>}
+    </div>
+  );
+}
+
+function PatDetail({t,pat,appts,isDoc,onBack,tab,setTab,clinics}){
+  const [editing,setEditing]=useState(false);
+  const [ed,setEd]=useState({name:pat.name||"",age:pat.age||"",sex:pat.sex||"Female",ip:pat.ip||"",diag:pat.diag||"",proc:pat.proc||"",hist:pat.hist||"",clinic:pat.clinic||"",status:pat.status||"pending"});
+  const [saving,setSaving]=useState(false);
+  const [showSch,setShowSch]=useState(false);
+  const [showRx,setShowRx]=useState(false);
+  const [showVisit,setShowVisit]=useState(false);
+  const {db,doc,updateDoc}=window._fb;
+  async function save(){
+    setSaving(true);
+    await updateDoc(doc(db,"users",pat.id),ed);
+    setSaving(false);setEditing(false);
+  }
+  const myAppts=appts.filter(a=>a.patId===pat.id);
+  const tabs=[{k:"details",l:t.patDet},{k:"chat",l:t.chat},{k:"rx",l:t.rx},{k:"docs",l:t.docs},{k:"visits",l:t.visits},{k:"appts",l:t.appts}];
+  return(
+    <div>
+      <button className="bb" onClick={onBack}><Ic n="back" s={16}/> {t.back}</button>
+      <div className="card">
+        <div style={{display:"flex",alignItems:"center",gap:16,marginBottom:20}}>
+          <div style={{width:56,height:56,borderRadius:"50%",background:"linear-gradient(135deg,var(--p),var(--p2))",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,fontWeight:900,color:"#fff",flexShrink:0}}>{(pat.name||"?")[0].toUpperCase()}</div>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:900,fontSize:18}}>{pat.name}</div>
+            <div style={{color:"var(--muted)",fontSize:13,marginTop:3,fontWeight:600}}>{pat.ip||"No IP"} &middot; {pat.diag||"No diagnosis"}</div>
+            <div className="badge-row">
+              <span className={"sbg "+(pat.status==="active"?"sa":pat.status==="pending"?"sp":"sq")}>{t[pat.status]||pat.status}</span>
+              {pat.clinic&&<span className="pill">{clinics.find(c=>c.k===pat.clinic)?.name||pat.clinic}</span>}
+            </div>
+          </div>
+          <div style={{display:"flex",gap:"8px",flexWrap:"wrap",justifyContent:"flex-end"}}>
+            {isDoc&&<button className="btn-sm bsg" onClick={()=>setShowSch(true)}><Ic n="cal" s={13} c="white"/>{t.schedBtn}</button>}
+            {isDoc&&<button className="btn-sm" style={{background:"#ecfdf5",color:"#059669",border:"1.5px solid #a7f3d0"}} onClick={()=>setShowRx(true)}><Ic n="rx" s={13} c="#059669"/>{t.writeRx}</button>}
+            {isDoc&&<button className="btn-sm" style={{background:"#eff6ff",color:"#2563eb",border:"1.5px solid #bfdbfe"}} onClick={()=>setShowVisit(true)}><Ic n="visit" s={13} c="#2563eb"/>{t.logVisit}</button>}
+          </div>
+        </div>
+        <div className="tabs">{tabs.map(tb=><button key={tb.k} className={"tab"+(tab===tb.k?" act":"")} onClick={()=>setTab(tb.k)}>{tb.l}</button>)}</div>
+
+        {tab==="details"&&(
+          <div>
+            {isDoc&&(
+              <div className="doctor-ctrl">
+                <div className="doctor-ctrl-title">Doctor Controls</div>
+                <div className="fr">
+                  <div className="fg"><label>{t.assignC}</label>
+                    <select className="inp" value={ed.clinic} onChange={e=>setEd(d=>({...d,clinic:e.target.value}))}>
+                      <option value="">{t.selC}</option>
+                      {clinics.map(c=><option key={c.k} value={c.k}>{c.name}</option>)}
+                    </select>
+                  </div>
+                  <div className="fg"><label>Status</label>
+                    <select className="inp" value={ed.status} onChange={e=>setEd(d=>({...d,status:e.target.value}))}>
+                      <option value="pending">Pending</option>
+                      <option value="active">Active</option>
+                      <option value="hasQuery">Has Query</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="rb"><div className="stl" style={{marginBottom:0}}><Ic n="user" s={15} c="var(--p)"/>Patient Info</div>
+              {isDoc&&!editing&&<button className="btn-sm bso" onClick={()=>setEditing(true)}><Ic n="edit" s={12}/>{t.editBtn}</button>}
+            </div>
+            {editing?(
+              <div style={{marginTop:12}}>
+                <div className="fr">
+                  <div className="fg"><label>{t.fname}</label><input className="inp" value={ed.name} onChange={e=>setEd(d=>({...d,name:e.target.value}))}/></div>
+                  <div className="fg"><label>{t.age}</label><input className="inp" value={ed.age} onChange={e=>setEd(d=>({...d,age:e.target.value}))}/></div>
+                </div>
+                <div className="fr">
+                  <div className="fg"><label>{t.sex}</label><select className="inp" value={ed.sex} onChange={e=>setEd(d=>({...d,sex:e.target.value}))}><option value="Female">{t.female}</option><option value="Male">{t.male}</option><option value="Other">{t.other}</option></select></div>
+                  <div className="fg"><label>{t.ip}</label><input className="inp" value={ed.ip} onChange={e=>setEd(d=>({...d,ip:e.target.value}))}/></div>
+                </div>
+                <div className="fg"><label>{t.diag}</label><input className="inp" value={ed.diag} onChange={e=>setEd(d=>({...d,diag:e.target.value}))}/></div>
+                <div className="fg"><label>{t.proc}</label><textarea className="inp" value={ed.proc} onChange={e=>setEd(d=>({...d,proc:e.target.value}))}/></div>
+                <div className="fg"><label>{t.hist}</label><textarea className="inp" value={ed.hist} onChange={e=>setEd(d=>({...d,hist:e.target.value}))}/></div>
+                <div className="fe"><button className="btn-sm bso" onClick={()=>setEditing(false)}>{t.cancel}</button><button className="btn-sm bsg" onClick={save} disabled={saving}>{saving?<span className="sp2"/>:t.save}</button></div>
+              </div>
+            ):(
+              <div style={{marginTop:12}}>
+                <div className="dg">
+                  {[[t.fname,pat.name],[t.age,pat.age],[t.sex,pat.sex],[t.ip,pat.ip||"—"],[t.diag,pat.diag]].map(([l,v])=>(
+                    <div key={l}><div className="dlbl">{l}</div><div className="dval">{v||"—"}</div></div>
+                  ))}
+                </div>
+                {(pat.proc||pat.hist)&&<div className="section-divider"/>}
+                {pat.proc&&<div className="fg"><div className="dlbl">{t.proc}</div><div style={{fontSize:14,lineHeight:1.8,fontWeight:600,marginTop:4}}>{pat.proc}</div></div>}
+                {pat.hist&&<div className="fg"><div className="dlbl">{t.hist}</div><div style={{fontSize:14,lineHeight:1.8,fontWeight:600,marginTop:4}}>{pat.hist}</div></div>}
+                {isDoc&&<div className="fe"><button className="btn-sm bsg" onClick={()=>setEditing(true)}><Ic n="edit" s={12} c="white"/>{t.editBtn}</button></div>}
+              </div>
+            )}
+          </div>
+        )}
+        {tab==="chat"&&<ChatPanel t={t} patId={pat.id} isDoc={isDoc}/>}
+        {tab==="rx"&&<RxPanel t={t} patId={pat.id} isDoc={isDoc}/>}
+        {tab==="docs"&&<DocsPanel t={t} patId={pat.id}/>}
+        {tab==="visits"&&<VisitsPanel t={t} patId={pat.id} isDoc={isDoc}/>}
+        {tab==="appts"&&<div className="al">{myAppts.length?myAppts.map(a=><ApptCard key={a.id} a={a}/>):<div className="es"><div className="es-icon">📅</div><div style={{fontWeight:700}}>{t.noAppts}</div></div>}</div>}
+      </div>
+      {showSch&&<SchedModal t={t} pat={pat} onClose={()=>setShowSch(false)}/>}
+      {showRx&&<RxModal t={t} pat={pat} onClose={()=>setShowRx(false)}/>}
+      {showVisit&&<VisitModal t={t} pat={pat} onClose={()=>setShowVisit(false)}/>}
+    </div>
+  );
+}
+
+/* ══ CHAT PANEL with real voice ══ */
+function ChatPanel({t,patId,isDoc}){
+  const [msgs,setMsgs]=useState([]);
+  const [input,setInput]=useState("");
+  const [rec,setRec]=useState(false);
+  const [recTime,setRecTime]=useState(0);
+  const [hover,setHover]=useState(null);
+  const endRef=useRef(null);
+  const mrRef=useRef(null);
+  const timerRef=useRef(null);
+  const chunksRef=useRef([]);
+  const {db,collection,onSnapshot,addDoc,deleteDoc,doc,serverTimestamp,query,orderBy}=window._fb;
+  useEffect(()=>{
+    return onSnapshot(query(collection(db,"chats/"+patId+"/messages"),orderBy("createdAt","asc")),s=>{
+      setMsgs(s.docs.map(d=>({id:d.id,...d.data()})));
+    });
+  },[patId]);
+  useEffect(()=>{if(endRef.current)endRef.current.scrollIntoView({behavior:"smooth"});},[msgs.length]);
+  async function send(){
+    if(!input.trim())return;
+    const tx=input;setInput("");
+    await addDoc(collection(db,"chats/"+patId+"/messages"),{text:tx,type:"text",from:isDoc?"doctor":"patient",createdAt:serverTimestamp()});
+  }
+  async function delMsg(id){if(!window.confirm("Delete this message?"))return;await deleteDoc(doc(db,"chats/"+patId+"/messages",id));}
+  function startRec(){
+    if(rec)return;
+    navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+      chunksRef.current=[];
+      const mr=new MediaRecorder(stream);
+      mrRef.current=mr;
+      mr.ondataavailable=e=>chunksRef.current.push(e.data);
+      mr.onstop=async()=>{
+        stream.getTracks().forEach(tr=>tr.stop());
+        const blob=new Blob(chunksRef.current,{type:"audio/webm"});
+        const reader=new FileReader();
+        reader.onloadend=async()=>{
+          await addDoc(collection(db,"chats/"+patId+"/messages"),{audioData:reader.result,type:"voice",duration:recTime,from:isDoc?"doctor":"patient",createdAt:serverTimestamp()});
+          setRecTime(0);
+        };
+        reader.readAsDataURL(blob);
+      };
+      mr.start();setRec(true);
+      let s=0;timerRef.current=setInterval(()=>{s++;setRecTime(s);},1000);
+    }).catch(()=>alert("Microphone access denied."));
+  }
+  function stopRec(){if(!rec)return;clearInterval(timerRef.current);mrRef.current?.stop();setRec(false);}
+  function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+  function VoiceBubble({m,mine}){
+    const [playing,setPlaying]=useState(false);
+    const [prog,setProg]=useState(0);
+    const aRef=useRef(null);
+    function toggle(){
+      if(!aRef.current){
+        aRef.current=new Audio(m.audioData);
+        aRef.current.ontimeupdate=()=>setProg((aRef.current.currentTime/aRef.current.duration*100)||0);
+        aRef.current.onended=()=>{setPlaying(false);setProg(0);};
+      }
+      if(playing){aRef.current.pause();setPlaying(false);}
+      else{aRef.current.play();setPlaying(true);}
+    }
+    return(
+      <div style={{display:"flex",alignItems:"center",gap:10,minWidth:190}}>
+        <button onClick={toggle} style={{width:36,height:36,borderRadius:"50%",border:"none",background:mine?"rgba(255,255,255,.25)":"var(--pl)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",flexShrink:0}}>
+          <Ic n={playing?"pause":"play"} s={12} c={mine?"white":"var(--p)"}/>
+        </button>
+        <div style={{flex:1}}>
+          <div style={{height:5,background:mine?"rgba(255,255,255,.3)":"var(--pa)",borderRadius:5,overflow:"hidden",marginBottom:4}}>
+            <div style={{height:"100%",width:prog+"%",background:mine?"white":"var(--p)",borderRadius:5,transition:"width .1s"}}/>
+          </div>
+          <div style={{fontSize:11,opacity:.7,fontWeight:700}}>&#127908; {fmt(m.duration||0)}</div>
+        </div>
+      </div>
+    );
+  }
+  const myRole=isDoc?"doctor":"patient";
+  return(
+    <div className="chw">
+      <div className="cms">
+        {msgs.length?msgs.map(m=>{
+          const ts=m.createdAt?.toDate?.();
+          const tm=ts?ts.toLocaleTimeString("en",{hour:"2-digit",minute:"2-digit"}):"";
+          const mine=m.from===myRole;
+          return(
+            <div key={m.id} style={{alignSelf:mine?"flex-end":"flex-start",maxWidth:"78%",position:"relative"}}
+              onMouseEnter={()=>setHover(m.id)} onMouseLeave={()=>setHover(null)}>
+              <div className={"mb "+m.from}>
+                {m.type==="voice"?<VoiceBubble m={m} mine={mine}/>:<div>{m.text}</div>}
+                <div className="mt" style={{textAlign:mine?"right":"left"}}>{tm}</div>
+              </div>
+              {hover===m.id&&mine&&(
+                <button onClick={()=>delMsg(m.id)} style={{position:"absolute",top:-8,right:-8,width:22,height:22,borderRadius:"50%",background:"var(--red)",border:"2px solid #fff",color:"#fff",fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",zIndex:10,fontWeight:900}}>✕</button>
+              )}
+            </div>
+          );
+        }):<div className="es"><div className="es-icon">💬</div><div style={{fontWeight:700}}>{t.noMsg}</div></div>}
+        <div ref={endRef}/>
+      </div>
+      <div className="cir">
+        {rec?(
+          <div style={{display:"flex",alignItems:"center",gap:10,flex:1,background:"var(--redl)",borderRadius:25,padding:"8px 16px",border:"2px solid var(--red)"}}>
+            <div style={{width:10,height:10,borderRadius:"50%",background:"var(--red)",animation:"rp 1s infinite",flexShrink:0}}/>
+            <span style={{fontSize:13,color:"var(--red)",fontWeight:800,flex:1}}>Recording... {fmt(recTime)}</span>
+            <button onClick={stopRec} style={{background:"var(--red)",border:"none",color:"#fff",borderRadius:20,padding:"5px 16px",fontSize:12,fontWeight:800,cursor:"pointer"}}>Stop & Send</button>
+          </div>
+        ):(
+          <>
+            <button className="vcb" onClick={startRec}><Ic n="mic" s={16} c="var(--muted)"/></button>
+            <input className="ci" placeholder={t.typeM} value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()}/>
+            <button className="sndb" onClick={send}><Ic n="snd" s={15} c="white"/></button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ══ PRESCRIPTION PANEL ══ */
+function RxPanel({t,patId,isDoc}){
+  const [rxList,setRxList]=useState([]);
+  const {db,collection,onSnapshot,deleteDoc,doc,query,orderBy}=window._fb;
+  useEffect(()=>onSnapshot(query(collection(db,"prescriptions/"+patId+"/rx"),orderBy("createdAt","desc")),s=>setRxList(s.docs.map(d=>({id:d.id,...d.data()})))),[patId]);
+  async function del(id){if(!window.confirm("Delete this prescription?"))return;await deleteDoc(doc(db,"prescriptions/"+patId+"/rx",id));}
+  if(!rxList.length)return <div className="es"><div className="es-icon">💊</div><div style={{fontWeight:700}}>{t.noRx}</div></div>;
+  return(
+    <div>
+      {rxList.map(rx=>{
+        const d=rx.createdAt?.toDate?.();
+        const dateStr=d?d.toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric"}):"";
+        return(
+          <div className="rx-card" key={rx.id}>
+            <div className="rx-header">
+              <div className="rx-title">&#128138; Prescription</div>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <div className="rx-date">{dateStr}</div>
+                {isDoc&&<button onClick={()=>del(rx.id)} style={{background:"none",border:"none",cursor:"pointer",color:"var(--red)",display:"flex"}}><Ic n="trash" s={14} c="var(--red)"/></button>}
+              </div>
+            </div>
+            <div className="rx-body">{rx.text}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ══ DOCUMENTS PANEL ══ */
+function DocsPanel({t,patId}){
+  const [docs,setDocs]=useState([]);
+  const {db,collection,onSnapshot,addDoc,deleteDoc,doc,serverTimestamp}=window._fb;
+  useEffect(()=>onSnapshot(collection(db,"documents/"+patId+"/files"),s=>setDocs(s.docs.map(d=>({id:d.id,...d.data()})))),[patId]);
+  async function handleFile(e){
+    const f=e.target.files[0];if(!f)return;
+    await addDoc(collection(db,"documents/"+patId+"/files"),{name:f.name,size:f.size,type:f.type,uploadedAt:serverTimestamp()});
+  }
+  async function del(id){if(!window.confirm("Delete this file?"))return;await deleteDoc(doc(db,"documents/"+patId+"/files",id));}
+  return(
+    <div>
+      {docs.map(d=>(
+        <div className="ufl" key={d.id} style={{justifyContent:"space-between"}}>
+          <div style={{display:"flex",alignItems:"center",gap:10}}><Ic n="file" s={16} c="var(--p)"/><span>{d.name}</span><span style={{fontSize:11,color:"var(--muted)",fontWeight:600}}>{(d.size/1024).toFixed(1)} KB</span></div>
+          <button onClick={()=>del(d.id)} style={{background:"none",border:"none",cursor:"pointer",color:"var(--red)"}}><Ic n="trash" s={14} c="var(--red)"/></button>
+        </div>
+      ))}
+      <label style={{cursor:"pointer",display:"block",marginTop:docs.length?12:0}}>
+        <div className="uz"><div style={{fontSize:36,marginBottom:10}}>📎</div><div style={{fontWeight:800,marginBottom:5}}>{t.upT}</div><div style={{fontSize:13,fontWeight:600}}>{t.upS}</div></div>
+        <input type="file" style={{display:"none"}} accept=".pdf,.jpg,.jpeg,.png" onChange={handleFile}/>
+      </label>
+    </div>
+  );
+}
+
+/* ══ VISITS PANEL ══ */
+function VisitsPanel({t,patId,isDoc}){
+  const [visits,setVisits]=useState([]);
+  const {db,collection,onSnapshot,deleteDoc,doc,query,orderBy}=window._fb;
+  useEffect(()=>onSnapshot(query(collection(db,"visits/"+patId+"/log"),orderBy("createdAt","desc")),s=>setVisits(s.docs.map(d=>({id:d.id,...d.data()})))),[patId]);
+  async function del(id){if(!window.confirm("Delete this visit log?"))return;await deleteDoc(doc(db,"visits/"+patId+"/log",id));}
+  if(!visits.length)return <div className="es"><div className="es-icon">🕐</div><div style={{fontWeight:700}}>{t.noVisits}</div></div>;
+  return(
+    <div>
+      {visits.map(v=>{
+        const d=v.createdAt?.toDate?.();
+        const dateStr=d?d.toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+        return(
+          <div className="vl-item" key={v.id}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+              <div className="vl-date">📋 Visit — {dateStr}</div>
+              {isDoc&&<button onClick={()=>del(v.id)} style={{background:"none",border:"none",cursor:"pointer"}}><Ic n="trash" s={14} c="var(--red)"/></button>}
+            </div>
+            <div className="vl-notes">{v.notes}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ══ APPOINTMENT CARD ══ */
+function ApptCard({a}){
+  const d=new Date((a.date||"2026-01-01")+"T12:00:00");
+  return(
+    <div className="ac">
+      <div className="adb"><div className="ad">{String(d.getDate()).padStart(2,"0")}</div><div className="am">{d.toLocaleString("en",{month:"short"})}</div></div>
+      <div className="ain" style={{flex:1}}><div className="apn">{a.patName||"Appointment"}</div><div className="ano">{a.notes}</div></div>
+      <div className="att">{a.time}</div>
+    </div>
+  );
+}
+
+/* ══ MODALS ══ */
+function SchedModal({t,pat,onClose}){
+  const [date,setDate]=useState("");
+  const [time,setTime]=useState("");
+  const [notes,setNotes]=useState("");
+  const [saving,setSaving]=useState(false);
+  const {db,collection,addDoc,serverTimestamp}=window._fb;
+  async function go(){
+    if(!date||!time)return;setSaving(true);
+    await addDoc(collection(db,"appointments"),{patId:pat.id,patName:pat.name,date,time,notes,clinic:pat.clinic,createdAt:serverTimestamp()});
+    await addDoc(collection(db,"notifications"),{patId:pat.id,text:"Appointment scheduled: "+date+" at "+time,time:"Just now",read:false,createdAt:serverTimestamp()});
+    setSaving(false);onClose();
+  }
+  return(
+    <div className="mbg" onClick={onClose}><div className="mo" onClick={e=>e.stopPropagation()}>
+      <div className="moh"><div className="mot">{t.schedA}</div><button className="moc" onClick={onClose}>✕</button></div>
+      <div className="mob">
+        <div className="fg"><label>{t.schedFor}</label><input className="inp" value={pat.name} disabled style={{background:"var(--bg)"}}/></div>
+        <div className="fr">
+          <div className="fg"><label>{t.date}</label><input type="date" className="inp" value={date} onChange={e=>setDate(e.target.value)}/></div>
+          <div className="fg"><label>{t.time}</label><input type="time" className="inp" value={time} onChange={e=>setTime(e.target.value)}/></div>
+        </div>
+        <div className="fg"><label>{t.notes}</label><textarea className="inp" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Appointment notes..."/></div>
+        <div className="fe"><button className="btn-sm bso" onClick={onClose}>{t.cancel}</button><button className="btn-sm bsg" onClick={go} disabled={saving||!date||!time}>{saving?<span className="sp2"/>:t.notify}</button></div>
+      </div>
+    </div></div>
+  );
+}
+
+function RxModal({t,pat,onClose}){
+  const [text,setText]=useState("");
+  const [saving,setSaving]=useState(false);
+  const {db,collection,addDoc,serverTimestamp}=window._fb;
+  async function go(){
+    if(!text.trim())return;setSaving(true);
+    await addDoc(collection(db,"prescriptions/"+pat.id+"/rx"),{text,createdAt:serverTimestamp()});
+    await addDoc(collection(db,"notifications"),{patId:pat.id,text:"New prescription added by doctor",time:"Just now",read:false,createdAt:serverTimestamp()});
+    setSaving(false);onClose();
+  }
+  return(
+    <div className="mbg" onClick={onClose}><div className="mo" onClick={e=>e.stopPropagation()}>
+      <div className="moh"><div className="mot">{t.rxTitle}</div><button className="moc" onClick={onClose}>✕</button></div>
+      <div className="mob">
+        <div className="fg"><label>Patient</label><input className="inp" value={pat.name} disabled style={{background:"var(--bg)"}}/></div>
+        <div className="fg"><label>Prescription</label><textarea className="inp" style={{minHeight:160}} value={text} onChange={e=>setText(e.target.value)} placeholder={t.rxText}/></div>
+        <div className="fe"><button className="btn-sm bso" onClick={onClose}>{t.cancel}</button><button className="btn-sm bsg" onClick={go} disabled={saving||!text.trim()}>{saving?<span className="sp2"/>:"Save Prescription"}</button></div>
+      </div>
+    </div></div>
+  );
+}
+
+function VisitModal({t,pat,onClose}){
+  const [notes,setNotes]=useState("");
+  const [saving,setSaving]=useState(false);
+  const {db,collection,addDoc,serverTimestamp}=window._fb;
+  async function go(){
+    if(!notes.trim())return;setSaving(true);
+    await addDoc(collection(db,"visits/"+pat.id+"/log"),{notes,createdAt:serverTimestamp()});
+    setSaving(false);onClose();
+  }
+  return(
+    <div className="mbg" onClick={onClose}><div className="mo" onClick={e=>e.stopPropagation()}>
+      <div className="moh"><div className="mot">{t.visitTitle}</div><button className="moc" onClick={onClose}>✕</button></div>
+      <div className="mob">
+        <div className="fg"><label>Patient</label><input className="inp" value={pat.name} disabled style={{background:"var(--bg)"}}/></div>
+        <div className="fg"><label>Visit Notes</label><textarea className="inp" style={{minHeight:140}} value={notes} onChange={e=>setNotes(e.target.value)} placeholder={t.visitNotes}/></div>
+        <div className="fe"><button className="btn-sm bso" onClick={onClose}>{t.cancel}</button><button className="btn-sm bsg" onClick={go} disabled={saving||!notes.trim()}>{saving?<span className="sp2"/>:"Save Visit"}</button></div>
+      </div>
+    </div></div>
+  );
+}
+
+function AddPatientModal({t,onClose,clinics}){
+  const [form,setForm]=useState({name:"",age:"",sex:"Female",ip:"",diag:"",proc:"",hist:"",clinic:"",status:"active",email:""});
+  const [saving,setSaving]=useState(false);
+  const {db,collection,addDoc,serverTimestamp}=window._fb;
+  async function go(){
+    if(!form.name||!form.age)return;setSaving(true);
+    await addDoc(collection(db,"users"),{...form,uid:"manual_"+Date.now(),createdAt:serverTimestamp(),manuallyAdded:true});
+    setSaving(false);onClose();
+  }
+  return(
+    <div className="mbg" onClick={onClose}><div className="mo" onClick={e=>e.stopPropagation()}>
+      <div className="moh"><div className="mot">{t.addPatTitle}</div><button className="moc" onClick={onClose}>✕</button></div>
+      <div className="mob">
+        <div className="fr">
+          <div className="fg"><label>{t.fname}</label><input className="inp" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/></div>
+          <div className="fg"><label>{t.age}</label><input className="inp" value={form.age} onChange={e=>setForm(f=>({...f,age:e.target.value}))}/></div>
+        </div>
+        <div className="fr">
+          <div className="fg"><label>{t.sex}</label><select className="inp" value={form.sex} onChange={e=>setForm(f=>({...f,sex:e.target.value}))}><option value="Female">{t.female}</option><option value="Male">{t.male}</option><option value="Other">{t.other}</option></select></div>
+          <div className="fg"><label>{t.ip}</label><input className="inp" value={form.ip} onChange={e=>setForm(f=>({...f,ip:e.target.value}))} placeholder="Optional"/></div>
+        </div>
+        <div className="fg"><label>Email (optional)</label><input className="inp" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))} placeholder="patient@email.com"/></div>
+        <div className="fg"><label>{t.diag}</label><input className="inp" value={form.diag} onChange={e=>setForm(f=>({...f,diag:e.target.value}))}/></div>
+        <div className="fg"><label>{t.proc}</label><textarea className="inp" value={form.proc} onChange={e=>setForm(f=>({...f,proc:e.target.value}))}/></div>
+        <div className="fg"><label>{t.hist}</label><textarea className="inp" value={form.hist} onChange={e=>setForm(f=>({...f,hist:e.target.value}))}/></div>
+        <div className="fr">
+          <div className="fg"><label>{t.assignC}</label>
+            <select className="inp" value={form.clinic} onChange={e=>setForm(f=>({...f,clinic:e.target.value}))}>
+              <option value="">{t.selC}</option>
+              {clinics.map(c=><option key={c.k} value={c.k}>{c.name}</option>)}
+            </select>
+          </div>
+          <div className="fg"><label>Status</label>
+            <select className="inp" value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value}))}>
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="hasQuery">Has Query</option>
+            </select>
+          </div>
+        </div>
+        <div className="fe"><button className="btn-sm bso" onClick={onClose}>{t.cancel}</button><button className="btn-sm bsg" onClick={go} disabled={saving||!form.name||!form.age}>{saving?<span className="sp2"/>:t.addPat}</button></div>
+      </div>
+    </div></div>
+  );
+}
+
+function ApptsPage({t,appts}){
+  const sorted=[...appts].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  return <div className="al">{sorted.length?sorted.map(a=><ApptCard key={a.id} a={a}/>):<div className="es"><div className="es-icon">📅</div><div style={{fontWeight:700}}>{t.noAppts}</div></div>}</div>;
+}
+
+function NotifsPage({t,notifs}){
+  return <div className="nfl">{notifs.length?notifs.map(n=><div key={n.id} className="nfi"><div className="nd"/><div><div className="nt">{n.text}</div><div className="ntm">{n.time}</div></div></div>):<div className="es"><div className="es-icon">🔔</div><div style={{fontWeight:700}}>No notifications</div></div>}</div>;
+}
+
+/* ══ PATIENT APP ══ */
+function PatApp({t,lang,setLang,authUser,profile,setProfile,onLogout}){
+  const [page,setPage]=useState("home");
+  const [pat,setPat]=useState(profile);
+  const [appts,setAppts]=useState([]);
+  const [notifs,setNotifs]=useState([]);
+  const [editing,setEditing]=useState(false);
+  const [ed,setEd]=useState({name:profile?.name||"",age:profile?.age||"",sex:profile?.sex||"Female",ip:profile?.ip||"",diag:profile?.diag||""});
+  const {db,collection,onSnapshot,query,where,orderBy,doc,updateDoc}=window._fb;
+  useEffect(()=>onSnapshot(doc(db,"users",authUser.uid),s=>{if(s.exists()){setPat(s.data());setProfile(s.data());}}),[]);
+  useEffect(()=>onSnapshot(query(collection(db,"appointments"),where("patId","==",authUser.uid),orderBy("createdAt","desc")),s=>setAppts(s.docs.map(d=>({id:d.id,...d.data()})))),[]);
+  useEffect(()=>onSnapshot(query(collection(db,"notifications"),where("patId","==",authUser.uid),orderBy("createdAt","desc")),s=>setNotifs(s.docs.map(d=>({id:d.id,...d.data()})))),[]);
+  async function saveP(){await updateDoc(doc(db,"users",authUser.uid),ed);setEditing(false);}
+  const navs=[{k:"home",ic:"home",label:t.dash,short:"Home"},{k:"details",ic:"user",label:t.myDet,short:"Profile"},{k:"msgs",ic:"chat",label:t.myMsgs,short:"Chat"},{k:"rx",ic:"rx",label:t.myRx,short:"Rx"},{k:"appts",ic:"cal",label:t.myAppts,short:"Appts"},{k:"notifs",ic:"bell",label:t.notifs,short:"Alerts"}];
+  const unread=notifs.filter(n=>!n.read).length;
+  return(
+    <div className="app">
+      <Sidebar t={t} lang={lang} setLang={setLang} name={pat?.name||authUser.displayName||"Patient"} photoURL={authUser.photoURL} role={t.patRole} navs={navs} page={page} setPage={setPage} notifCount={unread} onLogout={onLogout}/>
+      <div className="mn">
+        <div className="tb">
+          <div className="tb-ti">{navs.find(n=>n.k===page)?.label}</div>
+          {pat?.clinic&&<span className="pill">🏥 {pat.clinic.toUpperCase()}</span>}
+        </div>
+        <div className="ct">
+          {page==="home"&&(
+            <div>
+              <div style={{fontSize:21,fontWeight:900,marginBottom:18}}>{t.hiP}, {pat?.name||"there"} 👋</div>
+              {pat?.status==="pending"&&<div style={{background:"#fffbeb",border:"1.5px solid #fcd34d",borderRadius:14,padding:"14px 18px",marginBottom:18,fontSize:14,color:"#92400e",lineHeight:1.8,fontWeight:600}}><b style={{display:"block",marginBottom:4}}>⏳ Profile Under Review</b>{t.pendMsg}</div>}
+              <div className="g2" style={{marginBottom:18}}>
+                <div className="sc" style={{borderLeft:"4px solid var(--acc)"}}>
+                  <div className="sc-ic" style={{background:"var(--acl)"}}><span style={{fontSize:22}}>📅</span></div>
+                  <div className="sc-v" style={{color:"var(--acc)"}}>{appts.length}</div>
+                  <div className="sc-l">{t.myAppts}</div>
+                </div>
+                <div className="sc" style={{borderLeft:"4px solid var(--p)"}}>
+                  <div className="sc-ic" style={{background:"var(--pl)"}}><span style={{fontSize:22}}>🔔</span></div>
+                  <div className="sc-v" style={{color:"var(--p)"}}>{unread}</div>
+                  <div className="sc-l">{t.notifs}</div>
+                </div>
+              </div>
+              {notifs.length>0&&<div className="card" style={{marginBottom:16}}><div className="stl"><Ic n="bell" s={16} c="var(--p)"/>{t.notifs}</div><NotifsPage t={t} notifs={notifs.slice(0,3)}/></div>}
+              {appts.length>0&&<div className="card"><div className="stl"><Ic n="cal" s={16} c="var(--p)"/>{t.myAppts}</div><div className="al">{appts.slice(0,3).map(a=><ApptCard key={a.id} a={{...a,patName:"Doctor"}}/>)}</div></div>}
+            </div>
+          )}
+          {page==="details"&&(
+            <div className="card">
+              <div className="rb" style={{marginBottom:16}}>
+                <div style={{fontWeight:900,fontSize:18}}>{t.myDet}</div>
+                {!editing&&<button className="btn-sm bsg" onClick={()=>setEditing(true)}><Ic n="edit" s={12} c="white"/> {t.editBtn}</button>}
+              </div>
+              {editing?(
+                <div>
+                  <div className="fr">
+                    <div className="fg"><label>{t.fname}</label><input className="inp" value={ed.name} onChange={e=>setEd(d=>({...d,name:e.target.value}))}/></div>
+                    <div className="fg"><label>{t.age}</label><input className="inp" value={ed.age} onChange={e=>setEd(d=>({...d,age:e.target.value}))}/></div>
+                  </div>
+                  <div className="fr">
+                    <div className="fg"><label>{t.sex}</label><select className="inp" value={ed.sex} onChange={e=>setEd(d=>({...d,sex:e.target.value}))}><option value="Female">{t.female}</option><option value="Male">{t.male}</option><option value="Other">{t.other}</option></select></div>
+                    <div className="fg"><label>{t.ip}</label><input className="inp" value={ed.ip} onChange={e=>setEd(d=>({...d,ip:e.target.value}))} placeholder="Optional"/></div>
+                  </div>
+                  <div className="fg"><label>{t.diag}</label><input className="inp" value={ed.diag} onChange={e=>setEd(d=>({...d,diag:e.target.value}))}/></div>
+                  <div className="fe"><button className="btn-sm bso" onClick={()=>setEditing(false)}>{t.cancel}</button><button className="btn-sm bsg" onClick={saveP}>{t.save}</button></div>
+                </div>
+              ):(
+                <div>
+                  <div className="dg">
+                    {[[t.fname,pat?.name],[t.age,pat?.age],[t.sex,pat?.sex],[t.ip,pat?.ip||"—"],[t.diag,pat?.diag]].map(([l,v])=>(
+                      <div key={l}><div className="dlbl">{l}</div><div className="dval">{v||"—"}</div></div>
+                    ))}
+                  </div>
+                  <div className="section-divider"/>
+                  <div className="stl" style={{marginBottom:12}}><Ic n="up" s={15} c="var(--p)"/>{t.upT}</div>
+                  <DocsPanel t={t} patId={authUser.uid}/>
+                </div>
+              )}
+            </div>
+          )}
+          {page==="msgs"&&<div className="card"><div className="stl"><Ic n="chat" s={16} c="var(--p)"/>{t.myMsgs}</div><ChatPanel t={t} patId={authUser.uid} isDoc={false}/></div>}
+          {page==="rx"&&<div className="card"><div className="stl"><Ic n="rx" s={16} c="var(--p)"/>{t.myRx}</div><RxPanel t={t} patId={authUser.uid} isDoc={false}/></div>}
+          {page==="appts"&&<div className="al">{appts.length?appts.map(a=><ApptCard key={a.id} a={{...a,patName:"Doctor"}}/>):<div className="es"><div className="es-icon">📅</div><div style={{fontWeight:700}}>{t.noAppts}</div></div>}</div>}
+          {page==="notifs"&&<NotifsPage t={t} notifs={notifs}/>}
+        </div>
+      </div>
+      <BottomNav navs={navs} page={page} setPage={setPage} notifCount={unread}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
